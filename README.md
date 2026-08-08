@@ -1,14 +1,14 @@
-# FinCite
+# SEC-10K-gen-ai
 
 > **Citation-Grounded SEC Filing Intelligence & 10-K Analysis Engine**
 
-FinCite is an AI-powered financial research assistant designed for investment analysts, portfolio managers, and equity researchers. It automates SEC 10-K document intake, indexing, and retrieval—enabling plain-English research queries with strict citation enforcement and 1-click source verification.
+SEC-10K-gen-ai is an AI-powered financial research assistant designed for investment analysts, portfolio managers, and equity researchers. It automates SEC 10-K document intake, indexing, and retrieval—enabling plain-English research queries with strict citation enforcement and 1-click source verification.
 
 ---
 
 ## 📸 Product Demo
 
-![FinCite Interface Demo](docs/assets/demo.png)
+![SEC-10K-gen-ai Interface Demo](docs/assets/demo.png)
 
 *Example: Multi-year cross-filing analysis of NVIDIA's Data Center business with grounded, numbered source citations linked directly to SEC 10-K passages.*
 
@@ -27,7 +27,7 @@ FinCite is an AI-powered financial research assistant designed for investment an
 
 ## 🏛️ System Architecture
 
-![FinCite System Architecture](docs/assets/architecture.png)
+![SEC-10K-gen-ai System Architecture](docs/assets/architecture.png)
 
 ### Data & Query Flow
 
@@ -142,7 +142,7 @@ FinCite is an AI-powered financial research assistant designed for investment an
 
 ## 📥 Ingestion: Crawling & Indexing SEC Filings
 
-FinCite includes standalone scripts to download and index 10-K filings from SEC EDGAR:
+SEC-10K-gen-ai includes standalone scripts to download and index 10-K filings from SEC EDGAR:
 
 1. **Download 10-K filings:**
    ```bash
