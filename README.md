@@ -1,172 +1,191 @@
-# SEC Filing
+# FinCite
 
-An internal AI chatbot that lets analysts query a corpus of SEC filings in plain English and get sourced, citable answers.
+> **Citation-Grounded SEC Filing Intelligence & 10-K Analysis Engine**
 
-## Problem & Solution
+FinCite is an AI-powered financial research assistant designed for investment analysts, portfolio managers, and equity researchers. It automates SEC 10-K document intake, indexing, and retrieval—enabling plain-English research queries with strict citation enforcement and 1-click source verification.
 
-- **The Problem:** Financial and investment analysts spend up to half of their week doing manual source-document intake—opening verbose SEC filings, scanning for key sections (risk factors, MD&A, business segments), copy-pasting passages, and comparing year-over-year data. This ingestion process is a massive bottleneck before any actual analysis can occur.
-- **The Solution:** SEC Filing automates document ingestion, parsing, chunking, and indexation, providing an AI-powered retrieval interface. Analysts can ask plain-English questions and instantly get grounded, citable answers linked directly back to the original text.
+---
 
-Full brief: [docs/client-brief.md](docs/client-brief.md)
+## 📸 Product Demo
 
-## Stack
+![FinCite Interface Demo](docs/assets/demo.png)
 
-| Layer              | Choice                                               |
-| ------------------ | ---------------------------------------------------- |
-| Backend            | Python + FastAPI                                     |
-| Frontend           | Vite + React SPA + TypeScript                        |
-| Database           | Supabase Postgres (users, chats, documents, chunks)  |
-| Migrations         | SQLAlchemy models + Alembic                          |
-| Retrieval          | Supabase `pgvector` + Postgres full-text search      |
-| Auth               | Supabase Auth (email only)                           |
-| Hosting            | Railway                                              |
-| LLM + embeddings   | OpenAI                                               |
+*Example: Multi-year cross-filing analysis of NVIDIA's Data Center business with grounded, numbered source citations linked directly to SEC 10-K passages.*
 
-## Repo layout
+---
+
+## ✨ Key Features
+
+- **🛡️ Strict Grounding & Citation Validation:** Zero-hallucination agent architecture. Every assertion in the response is validated and cited to the exact filing, fiscal year, and document section.
+- **⚡ Hybrid Retrieval Engine (RRF):** Combines dense vector similarity search (`pgvector` with cosine distance) and sparse keyword retrieval (Postgres Full-Text Search) fused via **Reciprocal Rank Fusion (RRF)**.
+- **📊 SEC Table & Section Parsing:** Preserves financial statements, footnotes, and multi-column tables during markdown conversion and semantic chunking.
+- **💬 Real-Time Streaming UI:** Fast token-by-token response streaming with interactive citation chips, collapsible source excerpt sheets, and suggestion prompts.
+- **🔐 Multi-Tenant Authentication & Thread Persistence:** Supabase Auth (JWT bearer token validation) with isolated per-user chat threads and message history in PostgreSQL.
+- **🚀 Production-Ready & Automated CI/CD:** Fully containerized with Docker, Caddy reverse proxy, and GitHub Actions test & build pipelines.
+
+---
+
+## 🏛️ System Architecture
+
+![FinCite System Architecture](docs/assets/architecture.png)
+
+### Data & Query Flow
+
+1. **Ingestion Pipeline:** SEC EDGAR 10-K filings are downloaded, converted to structured Markdown, segmented using structure-aware chunking with table extraction, and embedded via OpenAI embeddings into Supabase `pgvector`.
+2. **Hybrid Search:** User questions trigger parallel dense vector queries and Postgres full-text keyword queries, re-ranked dynamically with Reciprocal Rank Fusion ($k=60$).
+3. **Agent Reasoning & Grounding:** A PydanticAI assistant synthesizes retrieved passages and runs a strict citation grounding validator before emitting verified markdown.
+4. **Interactive Delivery:** The React frontend streams the response and renders interactive citation chips that slide open full source passages for immediate verification.
+
+---
+
+## 🛠️ Technology Stack
+
+| Layer | Technology | Purpose |
+|---|---|---|
+| **Frontend** | React 18, Vite, TypeScript | Modern, responsive single-page web app |
+| **Styling & UI** | Tailwind CSS, Radix UI / shadcn | High-performance design system with dark/light themes |
+| **Backend** | Python 3.12, FastAPI, PydanticAI | Async REST API, agent orchestration & streaming |
+| **Database** | Supabase PostgreSQL, `pgvector` | User auth, persistent chat storage & vector embeddings |
+| **Migrations** | SQLAlchemy, Alembic | Declarative database schema and versioned migrations |
+| **Retrieval** | Hybrid Search (pgvector + FTS + RRF) | High-precision retrieval over 10-K disclosures |
+| **Package Managers** | `uv` (Python), `pnpm` (Node) | Ultra-fast, deterministic dependency management |
+| **CI / CD** | GitHub Actions, Docker, Caddy | Automated testing, linting, and container builds |
+
+---
+
+## 📁 Repository Layout
 
 ```text
-sec-filing/
-├── AGENTS.md           # agent instructions (read first)
-├── README.md           # this file
-├── data/               # local corpus + download script (payloads gitignored)
-├── docs/
-│   └── client-brief.md # the client one-pager
-├── backend/            # FastAPI service
-└── frontend/           # React SPA (Vite)
+.
+├── .github/workflows/   # Automated CI/CD pipelines (Pytest, Ruff, ESLint, Build)
+├── backend/             # FastAPI service & PydanticAI agent
+│   ├── alembic/         # Database migrations
+│   ├── app/             # Application code (API routes, retrieval, grounding, assistant)
+│   ├── ingest/          # SEC chunking, table extraction, and embedding pipeline
+│   ├── scripts/         # Verification and smoke test scripts
+│   └── tests/           # Comprehensive Pytest test suite (90+ tests)
+├── frontend/            # Vite + React + TypeScript SPA
+│   ├── src/components/  # Chat interface, citations, and UI primitives
+│   ├── src/hooks/       # Streaming transport and auth session hooks
+│   └── src/pages/       # Authentication and chat views
+├── data/                # SEC filing crawler and markdown conversion scripts
+└── docs/                # Architecture specs, client briefs, and setup guides
+    ├── assets/          # Diagrams and application screenshots
+    └── guides/          # Supabase, backend, frontend, and Railway deployment guides
 ```
 
-## Prerequisites
+---
 
-Install these before setting up `backend/` or `frontend/`:
+## 🚀 Getting Started
 
-| Tool | Version | Used for | Install |
-| ---- | ------- | -------- | ------- |
-| [Python](https://www.python.org/downloads/) | 3.12+ | Backend runtime | OS package manager or python.org |
-| [uv](https://docs.astral.sh/uv/getting-started/installation/) | latest | Backend deps + `data/download.py` | `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
-| [Node.js](https://nodejs.org/) | 20+ (LTS) | Frontend toolchain | nodejs.org or `nvm install --lts` |
-| [pnpm](https://pnpm.io/installation) | latest | Frontend package manager | `corepack enable && corepack prepare pnpm@latest --activate` |
+### Prerequisites
 
-You also need accounts/keys for external services once the app is wired up. Start with [docs/guides/supabase-setup.md](docs/guides/supabase-setup.md) (account + project), then create an [OpenAI API key](https://platform.openai.com/api-keys) when the LLM layer is wired up.
+| Tool | Version | Purpose |
+|---|---|---|
+| [Python](https://www.python.org/downloads/) | 3.12+ | Backend runtime |
+| [uv](https://docs.astral.sh/uv/) | Latest | Fast Python package installer |
+| [Node.js](https://nodejs.org/) | 20+ (LTS) | Frontend runtime |
+| [pnpm](https://pnpm.io/) | Latest | Frontend package manager |
+| [Supabase Account](https://supabase.com/) | Free tier | PostgreSQL database with `pgvector` |
 
-## Running locally
+---
 
-Start with [docs/guides/supabase-setup.md](docs/guides/supabase-setup.md), then create env files for both services.
+### 1. Backend Setup
 
-Backend env:
+1. Navigate to the backend directory and copy the environment template:
+   ```bash
+   cd backend
+   cp .env.example .env
+   ```
+2. Configure `backend/.env` with your Supabase connection and LLM API keys:
+   ```ini
+   SUPABASE_URL=https://<your-project>.supabase.co
+   SUPABASE_ANON_KEY=<your-anon-key>
+   SUPABASE_SERVICE_ROLE_KEY=<your-service-role-key>
+   DATABASE_URL=postgresql://postgres:<password>@db.<your-project>.supabase.co:5432/postgres
+   OPENAI_API_KEY=sk-...
+   ALLOWED_ORIGINS=http://localhost:5173
+   ```
+3. Install dependencies and apply database migrations:
+   ```bash
+   uv sync
+   uv run alembic upgrade head
+   ```
+4. Start the backend development server:
+   ```bash
+   uv run uvicorn app.main:app --reload --port 8000
+   ```
+
+---
+
+### 2. Frontend Setup
+
+1. Navigate to the frontend directory and copy the environment template:
+   ```bash
+   cd frontend
+   cp .env.example .env
+   ```
+2. Configure `frontend/.env`:
+   ```ini
+   VITE_API_BASE_URL=http://localhost:8000
+   VITE_SUPABASE_URL=https://<your-project>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<your-anon-key>
+   ```
+3. Install dependencies and start the Vite dev server:
+   ```bash
+   pnpm install
+   pnpm dev
+   ```
+4. Open [http://localhost:5173](http://localhost:5173) in your browser.
+
+---
+
+## 📥 Ingestion: Crawling & Indexing SEC Filings
+
+FinCite includes standalone scripts to download and index 10-K filings from SEC EDGAR:
+
+1. **Download 10-K filings:**
+   ```bash
+   uv run data/download.py
+   ```
+2. **Convert HTML filings to Markdown:**
+   ```bash
+   uv run data/convert_to_markdown.py
+   ```
+3. **Load document metadata into database:**
+   ```bash
+   cd backend
+   uv run python -m ingest.load_source_documents
+   ```
+4. **Chunk, extract tables, and generate embeddings:**
+   ```bash
+   uv run python -m ingest.chunk_and_embed --all
+   ```
+
+---
+
+## 🧪 Testing & Code Quality
+
+Run tests and linters across the stack:
 
 ```bash
-cd backend
-cp .env.example .env
-```
-
-Fill these values in `backend/.env`:
-
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `DATABASE_URL` using the direct Supabase Postgres connection, not the transaction pooler
-- `OPENAI_API_KEY`
-- `ALLOWED_ORIGINS=http://localhost:5173`
-
-Frontend env:
-
-```bash
-cd frontend
-cp .env.example .env
-```
-
-Fill these values in `frontend/.env`:
-
-- `VITE_API_BASE_URL=http://localhost:8000`
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_ANON_KEY`
-
-Install dependencies and migrate the database:
-
-```bash
-cd backend
-uv sync
-uv run alembic upgrade head
-
-cd ../frontend
-pnpm install
-```
-
-Run the backend:
-
-```bash
-cd backend
-uv run uvicorn app.main:app --reload
-```
-
-Run the frontend in another terminal:
-
-```bash
-cd frontend
-pnpm dev
-```
-
-Open the Vite URL, usually `http://localhost:5173`.
-
-Useful checks:
-
-```bash
+# Backend tests and static analysis
 cd backend
 uv run pytest -m "not integration"
 uv run ruff check .
-uv run python scripts/smoke_retrieval.py
 
+# Frontend linter, type check, and production build
 cd ../frontend
 pnpm lint
 pnpm build
 ```
 
-## Sample SEC data
+---
 
-Use the standalone downloader to fetch a small local 10-K sample from SEC EDGAR. Edit the params at the top of `data/download.py`, especially `USER_AGENT`, then run:
+## 🚢 Deployment
 
-```bash
-uv run data/download.py
-```
-
-By default this downloads the latest 5 10-K filings for AAPL, MSFT, NVDA, AMZN, and GOOGL into year folders under `data/downloads/` and writes a `manifest.json`.
-Downloaded files are gitignored; the `data/` folder itself stays in git for the script and notes.
-
-Convert downloaded HTML filings to Markdown:
-
-```bash
-uv run data/convert_to_markdown.py
-```
-
-Load filing metadata into Supabase:
-
-```bash
-cd backend
-uv sync --extra ingest
-uv run python -m ingest.load_source_documents
-```
-
-Chunk and embed the full sample corpus:
-
-```bash
-cd backend
-uv run python -m ingest.chunk_and_embed --all
-```
-
-Update an existing corpus:
-
-```bash
-# Re-run metadata loading; existing rows are skipped by default.
-cd backend
-uv run python -m ingest.load_source_documents
-
-# Ingest only new filings; existing chunks are skipped by default.
-uv run python -m ingest.chunk_and_embed --all
-```
-
-Force-refresh chunks for one filing after changing chunking logic:
-
-```bash
-cd backend
-uv run python -m ingest.chunk_and_embed --accession 0000000000-00-000000 --force
-```
+Detailed deployment guides are available in the [docs/guides/](docs/guides/) directory:
+- [Supabase Setup Guide](docs/guides/supabase-setup.md)
+- [Railway Deployment Guide](docs/guides/railway-deployment.md)
+- [Backend Configuration](docs/guides/backend-setup.md)
+- [Frontend Configuration](docs/guides/frontend-setup.md)
